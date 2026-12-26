@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solva Robotics | Put robots to work</title>
+<meta name="description" content="Put robots to work. Solva bridges the gap between real-world work and robotics, and helps you deploy robots into your workflow.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Solva Robotics">
+<meta property="og:title" content="Put robots to work.">
+<meta property="og:description" content="Solva bridges the gap between real-world work and robotics, and helps you deploy robots into your workflow.">
+<meta property="og:url" content="https://solvarobotics.github.io/website/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23041022'/%3E%3Cpath transform='translate(2 9.8) scale(.0678) translate(-99 -416)' fill='%23eadcc3' d='M512 416H263L211 450L166 526H359L347 545H152L99 599H365L410 570L449 505L438 487H265L277 468H457Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="99 416 1327 183"><path fill-rule="evenodd" d="M512 416H263L211 450L166 526H359L347 545H152L99 599H365L410 570L449 505L438 487H265L277 468H457ZM545 416H760L771 434L686 577L652 599H440L425 577L510 437ZM571 465H676L628 545H523ZM800 416H872L795 545H955L925 599H722L707 577ZM943 416H1016L1036 529L1152 416H1244L1056 599H975ZM1085 599L1170.47 520H1406L1405 508H1325L1319 463L1269 508H1183.46L1283 416H1404L1426 599H1336L1331 565H1208L1171 599Z"/></symbol></svg>
+
+<header class="site" id="top">
+  <a class="brand" href="#top" aria-label="Solva Robotics"><svg class="logo" viewBox="0 0 1327 183" aria-hidden="true"><use href="#logo"/></svg></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#platform">Platform</a>
+    <a href="#help">What we do</a>
+    <a href="#uses">Use cases</a>
+    <a href="#demo">Demo</a>
+  </nav>
+  <a class="btn primary small" href="#contact">Contact us</a>
+  <button class="menu" id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+</header>
+
+<main>
+<!-- 1. Slogan over streaming lights (hero.js) -->
+<section class="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="copy">
+    <h1>Put robots<br>to work.</h1>
+    <p>Solva bridges the gap between real-world work and robotics. We help you deploy robots into your workflow.</p>
+    <div class="buttons">
+      <a class="btn primary" href="#platform">Explore the platform</a>
+      <button class="btn ghost" data-play>Watch the demo</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Workflow, Solva and robots; each one opens up on hover (main.js, arm3d.js) -->
+<section class="platform" id="platform">
+  <div class="wide">
+    <h2>The bridge between your workflow and robots</h2>
+    <div class="stage" id="stage">
+      <button class="orb work" id="work" aria-pressed="false" aria-label="Your workflow: show examples">
+        <span class="label">
+          <svg viewBox="0 0 120 124" aria-hidden="true"><path d="M42 16H22v104h76V16H78M42 8h36v18H42zM36 48l6 6 10-12M62 48h24M36 74l6 6 10-12M62 74h24M36 100l6 6 10-12M62 100h24"/></svg>
+          <strong>Your workflow</strong><span>Real-world work</span>
+        </span>
+        <span class="view"><canvas id="net" aria-hidden="true"></canvas><span class="names" id="names"></span></span>
+      </button>
+      <button class="orb engine" id="engine" aria-haspopup="dialog" aria-label="Solva Robotics Platform, puts robots to work: see how it works">
+        <span class="label">
+          <svg class="logo" viewBox="0 0 1327 183" aria-hidden="true"><use href="#logo"/></svg>
+          <strong>Solva Robotics Platform</strong><span>Puts robots to work</span>
+        </span>
+        <span class="ui" id="ui" aria-hidden="true">
+          <span class="bar"><b>Job: prepare a tray</b><em id="state"></em></span>
+          <span class="flow" id="flow"></span>
+          <svg id="map" viewBox="0 0 320 132"></svg>
+          <span class="jobs" id="jobs"></span>
+          <span class="hint">See how it works</span>
+        </span>
+      </button>
+      <button class="orb world" id="world" aria-pressed="false" aria-label="Robots: play the robot animation">
+        <span class="label">
+          <svg viewBox="0 0 120 124" aria-hidden="true"><circle cx="55" cy="17" r="14"/><circle cx="27" cy="85" r="17"/><path d="M42 23L13 75M60 31L44 82M69 15l39 28-12 18-37-27M101 50l10 14 8 14-7 14M106 58l-17 7-6 18M18 101v8M36 101v8M8 109h38l9 13H0z"/></svg>
+          <strong>Robots</strong><span>On the job</span>
+        </span>
+        <span class="view"><canvas id="arm" aria-hidden="true"></canvas></span>
+      </button>
+      <svg class="lines" id="lines" aria-hidden="true"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 3. What we do for you: the job in words becomes steps, then robot moves (job.js) -->
+<section class="job" id="help">
+  <div class="wide">
+    <h2>You define the job. A robot does it.</h2>
+    <div class="scene">
+      <div class="brief">
+        <h3>Your job, in your words</h3>
+        <p class="ask" id="ask"><span>Put</span> <span>the</span> <span data-item="0">cup,</span> <span>the</span> <span data-item="1">box</span> <span>and</span> <span>the</span> <span data-item="2">bottle</span> <span>on</span> <span>the</span> <span>tray.</span></p>
+        <h3>Solva turns it into steps</h3>
+        <ol class="todo" id="todo"><li>Cup</li><li>Box</li><li>Bottle</li></ol>
+      </div>
+      <svg class="act" id="act" viewBox="0 0 720 520" role="img" aria-label="Drawing of a robot arm moving a cup, a box and a bottle onto a tray"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 4. One general platform: the visitor switches the job and the robot, the four stages stay (main.js) -->
+<section class="same" id="same">
+  <div class="wide">
+    <h2>One platform, not a custom project every time</h2>
+    <div class="switch">
+      <div class="pick" id="pick-job" role="group" aria-label="Choose a job"><span>Change the job</span></div>
+      <div class="pick" id="pick-robot" role="group" aria-label="Choose a robot"><span>Change the robot</span></div>
+    </div>
+    <div class="board">
+      <div class="stay"><svg class="logo" viewBox="0 0 1327 183" role="img" aria-label="Solva"><use href="#logo"/></svg><p>Example setups. The platform stays the same.</p></div>
+      <ol id="stages" aria-live="polite"></ol>
+      <figure><svg id="bot" viewBox="0 0 160 150" aria-hidden="true"></svg><figcaption id="bot-name"></figcaption></figure>
+    </div>
+    <ul class="gains">
+      <li><b>Start in plain words.</b> Describe the job the way you would to a person.</li>
+      <li><b>Not tied to one robot.</b> The platform is designed to work across different robots.</li>
+      <li><b>It checks, and it asks.</b> Each step is checked, and a person decides when the robot is unsure.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5. Use cases: stock photos, sources and licences are in README.md -->
+<section class="uses" id="uses">
+  <div class="wide"><h2>Hands-on work you could hand over</h2></div>
+  <div class="photos">
+    <figure><img src="photo-back-table.jpg" alt="A gloved hand reaching for surgical instruments in a tray" loading="lazy"><figcaption><h3>OR back table preparation</h3><p>Lay out the instruments for a procedure and check each one.</p></figcaption></figure>
+    <figure><img src="photo-coffee.jpg" alt="Espresso running into two cups" loading="lazy"><figcaption><h3>Coffee making</h3><p>Brew, pour and serve, one cup after another.</p></figcaption></figure>
+    <figure><img src="photo-assembly.jpg" alt="Metal gears fitted together in a machine" loading="lazy"><figcaption><h3>Assembly</h3><p>Fit parts together in the right order.</p></figcaption></figure>
+    <figure><img src="photo-packing.jpg" alt="People filling boxes in a large warehouse" loading="lazy"><figcaption><h3>Packing</h3><p>Pick the right items and fill each box.</p></figcaption></figure>
+  </div>
+</section>
+
+<!-- What we are working on now -->
+<section class="now" id="hospitals">
+  <div class="frame">
+    <p class="kicker">What we are working on now</p>
+    <h2>Helping hospitals<br>assemble trays</h2>
+    <p class="lead">Before every surgery, each instrument has to be on its tray and in the right place. We are teaching robots to do that job.</p>
+  </div>
+  <figure>
+    <img src="hospital-trays.webp" width="2200" height="1047" loading="lazy" alt="A two-armed robot standing behind a blue surgical drape, with a full instrument tray in front of it">
+    <figcaption>Our test setup. Photo edited, tray illustrated.</figcaption>
+  </figure>
+</section>
+
+<!-- 6. Demo. The videos and their moments are listed as clips in main.js -->
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="head">
+      <h2>Watch it work, and fix its own mistakes</h2>
+      <p>A real robot arranges a tray, and a simulated robot sets up a back table with surgical instruments. Each one checks its work and tries again when something is out of place.</p>
+    </div>
+    <div class="clips" id="clips" role="group" aria-label="Choose a demo"></div>
+    <div class="player">
+      <div class="screen"><video id="video" playsinline preload="metadata"></video>
+        <div class="controls">
+          <button id="toggle" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go-on" d="M7 4v16l13-8z"/><path class="hold" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+          <div class="seek"><input id="seek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Position in the video"><span id="ticks" aria-hidden="true"></span></div>
+          <time id="time">0:00 / 0:00</time>
+          <button id="full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+        <p>This video is not in this copy of the site yet.</p></div>
+      <div class="moments" id="moments" role="group" aria-label="Jump to a moment"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Closing section and footer, in one frame (closing.js) -->
+<section class="contact" id="contact">
+  <div class="frame">
+    <div class="last">
+      <canvas id="glow" aria-hidden="true"></canvas>
+      <h2>What would you like to automate?</h2>
+      <p>Tell us about the work you have in mind. Contact us at <a class="mail" href="mailto:contact@solvarobotics.ai">contact@solvarobotics.ai</a></p>
+      <a class="btn primary" href="mailto:contact@solvarobotics.ai">Contact us</a>
+    </div>
+    <div class="rules" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="frame">
+    <svg class="logo" viewBox="0 0 1327 183" role="img" aria-label="Solva Robotics"><use href="#logo"/></svg>
+    <div><h3>Explore</h3><a href="#platform">Platform</a><a href="#help">What we do</a><a href="#uses">Use cases</a><a href="#demo">Demo</a></div>
+    <div><h3>Contact</h3><a href="mailto:contact@solvarobotics.ai">contact@solvarobotics.ai</a><a href="#top">Back to top</a></div>
+  </div>
+</footer>
+
+<dialog id="how" aria-labelledby="how-t">
+  <button class="close" id="close" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+  </button>
+  <div class="shot"><img id="shot" src="step-need.svg" alt=""></div>
+  <div class="body">
+    <h2 id="how-t">How Solva puts a robot to work</h2>
+    <div class="steps" id="steps" role="tablist" aria-label="Steps"></div>
+    <p id="step-text" role="tabpanel"></p>
+    <div class="buttons">
+      <button class="btn primary" data-play>Watch the demo</button>
+      <a class="btn outline" href="#contact" id="to-contact">Contact us</a>
+    </div>
+  </div>
+</dialog>
+
+<script src="hero.js"></script>
+<script src="main.js"></script>
+<script src="job.js"></script>
+<script src="closing.js"></script>
+</body>
+</html>
