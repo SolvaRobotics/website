@@ -49,21 +49,21 @@ export function create(canvas, still) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60);
 
   /* ---------- light: a studio with a dark backdrop ---------- */
-  const lab = new T.Scene(); lab.background = new T.Color(0x3c424c);
+  const lab = new T.Scene(); lab.background = new T.Color(0x5e5f63);
   const strip = (x, y, z, w, h, c, p) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(p), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); lab.add(m); };
-  strip(-3, 6, 2, 5, 1.6, 0xffffff, 8); strip(4, 6, -1, 4, 1, 0xfff4e4, 6); strip(-7, 2.6, -2, 2.4, 3.4, 0x5f8dff, 4); strip(7, 2, 2, 1.4, 4, 0xffffff, 3); strip(0, 3, 9, 7, 2.4, 0xffffff, 1.6); strip(1, .2, -8, 9, 1.6, 0x141820, 1);
-  const pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(lab, .03).texture; scene.environmentIntensity = .55;
+  strip(-3, 6, 2, 5, 1.6, 0xffffff, 8); strip(4, 6, -1, 4, 1, 0xfff4e4, 6); strip(-7, 2.6, -2, 2.4, 3.4, 0xdfe3ea, 4); strip(7, 2, 2, 1.4, 4, 0xffffff, 3); strip(0, 3, 9, 7, 2.4, 0xffffff, 1.6); strip(1, .2, -8, 9, 1.6, 0x1d1e21, 1);
+  const pm = new T.PMREMGenerator(gl); scene.environment = pm.fromScene(lab, .03).texture; scene.environmentIntensity = .95;
   const key = new T.SpotLight(0xfff6ea, 105, 0, .46, .9); key.position.set(-2.4, 5.8, 3.2); key.target.position.set(.5, .2, 0);
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .012; key.shadow.radius = 2; key.shadow.camera.near = 2; key.shadow.camera.far = 12;
   scene.add(key, key.target);
 
   // a plain dark backdrop, so that every edge of the arm stays sharp
-  scene.background = new T.Color(0x0a2150);
+  scene.background = new T.Color(0x3a3c41);
 
   /* ---------- materials ---------- */
   const std = (color, metalness, roughness, more) => new T.MeshPhysicalMaterial({ color, metalness, roughness, ...more });
-  const shell = std(0xe9ecf0, 0, .34, { clearcoat: .7, clearcoatRoughness: .18 }), dark = std(0x14171c, .2, .45), alu = std(0xb9c0c9, 1, .28), steel = std(0xd6dbe1, 1, .2),
-    rubber = std(0x0b0c0e, 0, .85), blue = std(0x246bfa, 0, .4, { clearcoat: .5 }), tape = std(0xc79f55, 0, .75);
+  const shell = std(0xf4f3f0, .94, .17), dark = std(0x14171c, .2, .45), alu = std(0xb9c0c9, 1, .28), steel = std(0xd6dbe1, 1, .2),
+    rubber = std(0x0b0c0e, 0, .85), sand = std(0xeadcc3, .9, .25), tape = std(0xc79f55, 0, .75);
 
   /* ---------- parts ---------- */
   const part = Array.from({ length: 10 }, () => { const g = new T.Group(); g.matrixAutoUpdate = false; scene.add(g); return g; });
@@ -82,9 +82,9 @@ export function create(canvas, still) {
   // arm
   turn(BASE, alu, [0, 0, 0], [0, .05, 0], .27, .27, .01); turn(BASE, dark, [0, .05, 0], [0, .075, 0], .2, .2, .005); turn(BASE, shell, [0, .075, 0], [0, HIP - .06, 0], .175, .155, .03);
   for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; turn(BASE, dark, [Math.cos(a) * .232, .05, Math.sin(a) * .232], [Math.cos(a) * .232, .068, Math.sin(a) * .232], .016, .016, .004); }
-  turn(UPPER, shell, [0, 0, -.18], [0, 0, .245], .168, .168, .05); turn(UPPER, dark, [0, 0, .24], [0, 0, .262], .128, .12, .01); turn(UPPER, blue, [0, 0, .256], [0, 0, .268], .05, .05, .005);
+  turn(UPPER, shell, [0, 0, -.18], [0, 0, .245], .168, .168, .05); turn(UPPER, dark, [0, 0, .24], [0, 0, .262], .128, .12, .01); turn(UPPER, sand, [0, 0, .256], [0, 0, .268], .05, .05, .005);
   turn(UPPER, shell, [.08, 0, .1], [L1 - .08, 0, .1], .122, .104, .02); turn(UPPER, dark, [.24, 0, .1], [.275, 0, .1], .1225, .1215, .003); turn(UPPER, dark, [L1 - .27, 0, .1], [L1 - .235, 0, .1], .1115, .111, .003);
-  turn(FORE, shell, [0, 0, -.18], [0, 0, .225], .142, .142, .045); turn(FORE, dark, [0, 0, .22], [0, 0, .242], .105, .098, .01); turn(FORE, blue, [0, 0, .236], [0, 0, .247], .04, .04, .005);
+  turn(FORE, shell, [0, 0, -.18], [0, 0, .225], .142, .142, .045); turn(FORE, dark, [0, 0, .22], [0, 0, .242], .105, .098, .01); turn(FORE, sand, [0, 0, .236], [0, 0, .247], .04, .04, .005);
   turn(FORE, shell, [.06, 0, -.06], [L2 - .05, 0, -.06], .1, .08, .02); turn(FORE, dark, [L2 - .25, 0, -.06], [L2 - .22, 0, -.06], .0865, .086, .003);
   turn(FORE, shell, [L2, 0, -.15], [L2, 0, .115], .098, .098, .035); turn(FORE, dark, [L2, 0, .11], [L2, 0, .128], .07, .066, .008);
   turn(HAND, shell, [0, REACH, 0], [0, .33, 0], .08, .08, .015); turn(HAND, alu, [0, .335, 0], [0, .275, 0], .083, .083, .006); turn(HAND, dark, [0, .28, 0], [0, .255, 0], .07, .07, .005);
@@ -105,7 +105,7 @@ export function create(canvas, still) {
   rod(ITEM + 1, [0, .012, -.03], [0, .036, -.03], .012, .012, alu);
 
   // bench, tray and taped slots
-  const top = put(WORLD, new T.BoxGeometry(12, .5, 5.2), std(0x7f90b0, 0, .55, { clearcoat: .25, clearcoatRoughness: .4 }), false); top.position.set(.4, -.25, -.3);
+  const top = put(WORLD, new T.BoxGeometry(12, .5, 5.2), std(0x8d9096, .55, .42), false); top.position.set(.4, -.25, -.3);
   const round = (w, d, r) => { const s = new T.Shape(), x = -w, y = -d; s.moveTo(x + r, y); s.lineTo(w - r, y); s.quadraticCurveTo(w, y, w, y + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d); s.lineTo(x + r, d); s.quadraticCurveTo(x, d, x, d - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
   const lay = (s, h, y, m) => { const g = put(WORLD, new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: h > .02, bevelSize: .008, bevelThickness: .008, bevelSegments: 3, curveSegments: 16 }), m); g.rotation.x = -Math.PI / 2; g.position.set(TRAY[0], y, TRAY[1]); return g; };
   const plastic = std(0x17191d, 0, .5); lay(round(.66, .5, .1), .003, .001, plastic);
