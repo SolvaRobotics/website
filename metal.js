@@ -4,21 +4,18 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Per section: up to two ribbons as [distance from the top, or from the bottom when 'low', slope, wave height, waves, start, thickness],
 // all relative to the width. A ribbon given to two neighbouring sections flows across the line between them.
-// stacked: its ribbon, from the bottom, when the picture sits below the words.
 // tone: 0 dark metal, 1 bright silver, above 1 lighter still, for white sections. from: where it fades in, left to right. calm: how much it fades behind the words in the middle.
-const DOWN = [-.02, -.08, .034, 4.6, .4, .1], ACROSS = [-.02, .07, .036, 4.3, 3.4, .095];
+// fill: colour of the next section. The ribbon then forms the edge between the two sections, instead of a straight line.
+const DOWN = [-.02, -.08, .034, 4.6, .4, .1], WHITE = [252, 252, 251], INK = [38, 39, 42];
 const SETS = {
   platform: { a: DOWN, low: 1, tone: 1.42 },
   job: { a: DOWN, tone: 1.42 },
-  same: { a: ACROSS, low: 1, tone: 1 },
-  uses: { a: ACROSS, tone: 1 },
-  now: { a: [.2, -.12, .07, 4.2, 3.6, .13], tone: .6, from: [.42, .68], stacked: [-.4, -.12, .07, 4.2, 3.6, .15] },
-  demo: { a: [-.085, -.03, .028, 4.8, 1, .085], low: 1, tone: 1.42 },
-  contact: { a: [-.05, -.2, .08, 4.4, .6, .16], low: 1, b: [-.015, -.12, .042, 4.4, 3.5, .105], tone: 1, calm: .97 }
+  same: { a: [-.107, .06, .02, 4.3, 3.4, .075], low: 1, tone: 1.1, fill: WHITE },
+  demo: { a: [-.105, -.05, .024, 4.8, 1, .085], low: 1, tone: 1.3, fill: INK }
 };
 const vs = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 const fs = `precision highp float;
-uniform vec2 size; uniform vec2 from; uniform float t, tone, calm, A[6], B[6], two, low, leaves;
+uniform vec2 size; uniform vec2 from; uniform float t, tone, calm, A[6], B[6], two, low, leaves; uniform vec4 fill; float under;
 // what the polished metal reflects: a dark studio with soft lamps
 float room(float a){
   float s = sin(a), l = .2 + .5 * smoothstep(-.7, .9, s);
@@ -32,7 +29,7 @@ vec4 ribbon(vec2 q, float slope, float amp, float k, float start, float thick, f
   float d = slope + amp * k * (cos(w1) + .57 * cos(w2));
   y /= sqrt(1. + d * d);                                              // even thickness on the slopes
   float wide = thick * (.72 + .42 * sin(w1 * .8 + 1.4 + start)), s = y / wide + .5, px = 1.3 / size.x / wide;
-  float cover = smoothstep(-px, px, s) * smoothstep(1. + px, 1. - px, s); if (cover <= 0.) return vec4(0.);
+  under = smoothstep(1. - px, 1. + px, s); float cover = smoothstep(-px, px, s) * (1. - under); if (cover <= 0.) return vec4(0.);
   float big = .4, n, l, pw;
   if (s < big) { n = 0.; l = s / big; pw = px / big; } else { float g = (s - big) / (1. - big) * leaves; n = 1. + floor(g); l = fract(g); pw = px * leaves / (1. - big); }
   float bend = atan(d) * 2.6 + x * 3.2 * dir + t * .22, a = bend + (n < .5 ? (l - .5) * 1.7 : (l - .5) * 2.6 + n * .42);
@@ -51,7 +48,7 @@ void main(){
   vec4 c = a.a >= b.a ? a : b;
   c.rgb = tone > 1. ? pow(c.rgb, vec3(2. - tone)) : mix(c.rgb * .52 + .05, c.rgb, tone);
   vec2 m = (u - .5) * vec2(2., 2.3); c.a *= smoothstep(from.x, from.y, u.x) * (1. - calm * smoothstep(1.35, .85, length(m)));
-  gl_FragColor = vec4(c.rgb * c.a, c.a);
+  gl_FragColor = vec4(c.rgb * c.a, c.a) + vec4(fill.rgb, 1.) * under * fill.a * (1. - c.a);
 }`;
 function start(canvas, set) {
   const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true }), box = canvas.parentElement; if (!gl) return;
@@ -65,20 +62,20 @@ function start(canvas, set) {
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = n => gl.getUniformLocation(pr, n), size = U('size'), time = U('t');
-  gl.uniform1f(U('tone'), set.tone); gl.uniform1f(U('calm'), set.calm || 0); gl.uniform1f(U('two'), set.b ? 1 : 0);
+  gl.uniform1f(U('tone'), set.tone); gl.uniform1f(U('calm'), set.calm || 0); gl.uniform4f(U('fill'), ...(set.fill || [0, 0, 0]).map(v => v / 255), set.fill ? 1 : 0); gl.uniform1f(U('two'), set.b ? 1 : 0);
   const A = U('A'), B = U('B'), leaves = U('leaves'), low = U('low'), from = U('from');
   let raf = 0, on = false;
   const draw = () => { gl.uniform1f(time, still ? 5 : performance.now() / 1000 + 5); // one clock, so that shared ribbons meet
     gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const fit = () => {
-    const r = Math.min(devicePixelRatio || 1, 2, 2600 / box.clientWidth); canvas.width = Math.round(box.clientWidth * r); canvas.height = Math.round(box.clientHeight * r);
+    const r = Math.min(devicePixelRatio || 1, 2, 2600 / canvas.clientWidth); canvas.width = Math.round(canvas.clientWidth * r); canvas.height = Math.round(canvas.clientHeight * r);
     gl.viewport(0, 0, canvas.width, canvas.height);
     // on phones the ribbons are bolder, with fewer leaves
-    const phone = box.clientWidth < 700, big = l => l.map((v, i) => phone && i !== 3 && i !== 4 ? v * 1.6 : v);
-    const under = set.stacked && innerWidth <= 1000; gl.uniform1f(low, set.low || under ? 1 : 0); gl.uniform2f(from, ...(under ? [-2, -1] : set.from || [-2, -1]));
-    gl.uniform1fv(A, under ? set.stacked : big(set.a)); gl.uniform1fv(B, big(set.b || set.a)); gl.uniform1f(leaves, phone ? 5 : 7); gl.uniform2f(size, canvas.width, canvas.height); draw();
+    const phone = innerWidth < 700 && !set.own, big = l => l.map((v, i) => phone && i !== 3 && i !== 4 ? v * 1.6 : v);
+    gl.uniform1f(low, set.low || 0); gl.uniform2f(from, ...(set.from || [-2, -1]));
+    gl.uniform1fv(A, big(set.a)); gl.uniform1fv(B, big(set.b || set.a)); gl.uniform1f(leaves, phone ? 5 : 7); gl.uniform2f(size, canvas.width, canvas.height); draw();
   };
-  new ResizeObserver(fit).observe(box); fit();
+  new ResizeObserver(fit).observe(canvas); fit();
   if (still) return;
   const loop = () => { draw(); raf = on ? requestAnimationFrame(loop) : 0; };
   new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(loop); }).observe(box);
