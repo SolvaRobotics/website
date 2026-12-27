@@ -12,7 +12,7 @@ const work = [
 const items = [['Cup', 'A1'], ['Box', 'A2'], ['Bottle', 'A3']];
 const flow = ['Need', 'Setup', 'Run', 'Check'];
 const steps = [
-  { name: 'Need', img: 'step-need.svg', alt: 'Drawing of a job sheet with three items on it',
+  { name: 'Need', img: 'step-need.svg', alt: 'Drawing of a person describing how three markers should sit in a tray',
     text: 'It starts with the job you need done: the work itself, the items involved and what a good result looks like.' },
   { name: 'Setup', img: 'step-perceive.svg', alt: 'Drawing of a camera finding three markers in a tray',
     text: 'Solva compares the job with what the camera sees, then breaks it into steps the robot can follow.' },
