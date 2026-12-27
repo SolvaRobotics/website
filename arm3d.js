@@ -1,14 +1,14 @@
 /* The realistic arm behind "Robots". */
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 
-/* ---------- motion: the arm sorts three instruments into the tray ---------- */
+/* ---------- motion: the arm sorts three parts into the tray ---------- */
 const { sin, cos, PI, hypot, atan2, acos, min, max } = Math;
 const [WORLD, BASE, UPPER, FORE, HAND, FL, FR, ITEM] = [0, 1, 2, 3, 4, 5, 6, 7];
 const L1 = 1.15, L2 = 1.05, HIP = .5, REACH = .46, ROOT = [.5, 0, -.75], TRAY = [1.12, .4], slots = [.77, 1.12, 1.47];
 const mix = (a, b, t) => a + (b - a) * t, ease = t => t*t*t*(t*(t*6 - 15) + 10), clamp = (v, a, b) => min(b, max(a, v));
 const loose = [{ x: -.75, z: .55, r: .7 }, { x: -.3, z: .15, r: -.5 }, { x: -.95, z: 0, r: 1.25 }];
 const HOME = { x: .45, y: 1.0, z: .5, r: 0 }, UP = .62, GRAB = .015;
-// one job per instrument: [seconds, x, y, z, turn, grip]
+// one job per part: [seconds, x, y, z, turn, grip]
 const keys = [{ t: 0, ...HOME, g: 1 }];
 const add = (dt, x, y, z, r, g) => keys.push({ t: keys.at(-1).t + dt, x, y, z, r, g });
 loose.forEach((o, i) => { const s = slots[i], z = TRAY[1];
@@ -33,7 +33,7 @@ function pose(w) { // sets M for time w and returns the fingertip position
   const hip = [ROOT[0], HIP, ROOT[2]];
   turnY(WORLD, 0, [0,0,0]); turnY(BASE, -yaw, ROOT); link(UPPER, s, hip);
   link(FORE, e, [hip[0] + cy*cos(s)*L1, HIP + sin(s)*L1, hip[2] + sy*cos(s)*L1]);
-  turnY(HAND, r, tip); const o = .035 + .065*g;
+  turnY(HAND, r, tip); const o = .024 + .076*g;
   turnY(FL, r, [x - cos(r)*o, y, z + sin(r)*o]); turnY(FR, r, [x + cos(r)*o, y, z - sin(r)*o]);
   loose.forEach((l, j) => { const start = keys[1 + j*8 + 2].t, end = keys[1 + j*8 + 5].t;
     if (w <= start) turnY(ITEM + j, l.r, [l.x, 0, l.z]);
@@ -57,8 +57,8 @@ export function create(canvas, still) {
   key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .012; key.shadow.radius = 2; key.shadow.camera.near = 2; key.shadow.camera.far = 12;
   scene.add(key, key.target);
 
-  // a plain dark backdrop, so that every edge of the arm stays sharp
-  scene.background = new T.Color(0x3a3c41);
+  // a plain warm backdrop, so that every edge of the arm stays sharp
+  scene.background = new T.Color(0xc9b89f);
 
   /* ---------- materials ---------- */
   const std = (color, metalness, roughness, more) => new T.MeshPhysicalMaterial({ color, metalness, roughness, ...more });
@@ -92,20 +92,15 @@ export function create(canvas, still) {
   for (const s of [-1, 1]) for (const z of [-.03, .03]) { turn(HAND, alu, [s * .1, .222, z * 1.8], [s * .1, .222, z * 1.9 + Math.sign(z) * .004], .014, .014, .002); }
   for (const [f, s] of [[FL, 1], [FR, -1]]) { block(f, dark, -s * .02, .15, 0, .04, .09, .075); block(f, dark, -s * .016, .07, 0, .024, .12, .05); block(f, rubber, s * .001, .032, 0, .012, .06, .046); }
 
-  // instruments
-  const rod = (i, a, b, r0, r1, m = steel) => turn(i, m, a, b, r0, r1, .004);
-  rod(ITEM, [0, .024, .3], [0, .024, -.1], .017, .015); for (let k = 0; k < 7; k++) rod(ITEM, [0, .024, -.09 + k * .017], [0, .024, -.082 + k * .017], .0185, .0185);
-  { const s = new T.Shape(); s.moveTo(-.014, 0); s.lineTo(.014, 0); s.lineTo(.016, .13); s.quadraticCurveTo(.012, .2, -.014, .235); s.closePath();
-    const m = put(ITEM, new T.ExtrudeGeometry(s, { depth: .004, bevelEnabled: false }), steel); m.rotation.x = -Math.PI / 2; m.position.set(0, .022, -.09); }
-  for (const s of [-1, 1]) {
-    const ring = put(ITEM + 1, new T.TorusGeometry(.056, .011, 16, 40), steel); ring.rotation.x = Math.PI / 2; ring.position.set(s * .075, .022, .25);
-    rod(ITEM + 1, [s * .045, .022 + s * .003, .205], [0, .022 + s * .003, -.03], .012, .014); rod(ITEM + 1, [0, .022 + s * .003, -.03], [-s * .016, .022 + s * .003, -.32], .015, .003);
-    rod(ITEM + 2, [0, .024, .32], [s * .04, .024, .05], .01, .014); rod(ITEM + 2, [s * .04, .024, .05], [s * .006, .024, -.32], .014, .004);
-  }
-  rod(ITEM + 1, [0, .012, -.03], [0, .036, -.03], .012, .012, alu);
+  // three general metal parts: a shaft, a bolt and a coupling
+  const rod = (i, y, z0, z1, r, m = steel) => turn(i, m, [0, y, z0], [0, y, z1], r, r, .004);
+  rod(ITEM, .037, .3, -.3, .017); rod(ITEM, .037, .3, .15, .032); rod(ITEM, .037, -.19, -.3, .032, sand);
+  rod(ITEM + 1, .055, .22, -.3, .017); for (let k = 0; k < 10; k++) rod(ITEM + 1, .055, -.12 - k * .018, -.13 - k * .018, .0205);
+  { const head = put(ITEM + 1, new T.CylinderGeometry(.058, .058, .075, 6), alu); head.rotation.set(Math.PI / 2, Math.PI / 6, 0); head.position.set(0, .055, .25); }
+  rod(ITEM + 2, .058, .24, -.24, .017); for (const z of [.27, -.2]) { rod(ITEM + 2, .058, z, z - .07, .052, alu); rod(ITEM + 2, .058, z - .025, z - .045, .0535, dark); }
 
   // bench, tray and taped slots
-  const top = put(WORLD, new T.BoxGeometry(12, .5, 5.2), std(0x8d9096, .55, .42), false); top.position.set(.4, -.25, -.3);
+  const top = put(WORLD, new T.BoxGeometry(12, .5, 5.2), std(0x9a8d7e, .55, .42), false); top.position.set(.4, -.25, -.3);
   const round = (w, d, r) => { const s = new T.Shape(), x = -w, y = -d; s.moveTo(x + r, y); s.lineTo(w - r, y); s.quadraticCurveTo(w, y, w, y + r); s.lineTo(w, d - r); s.quadraticCurveTo(w, d, w - r, d); s.lineTo(x + r, d); s.quadraticCurveTo(x, d, x, d - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
   const lay = (s, h, y, m) => { const g = put(WORLD, new T.ExtrudeGeometry(s, { depth: h, bevelEnabled: h > .02, bevelSize: .008, bevelThickness: .008, bevelSegments: 3, curveSegments: 16 }), m); g.rotation.x = -Math.PI / 2; g.position.set(TRAY[0], y, TRAY[1]); return g; };
   const plastic = std(0x17191d, 0, .5); lay(round(.66, .5, .1), .003, .001, plastic);
@@ -121,10 +116,10 @@ export function create(canvas, still) {
   function draw(dt) {
     size(); const w = Math.min(t, WORK), tip = pose(w);
     part.forEach((g, i) => { g.matrix.fromArray(M, i * 16); g.matrixWorldNeedsUpdate = true; });
-    // the camera follows the hand
-    const wide = cam.aspect > .6, aim = wide ? .2 + (tip[0] - .42) * .66 : tip[0] - .1;
+    // the whole tray stays in view; the camera follows the hand only a little
+    const wide = cam.aspect > .6, aim = wide ? .46 + (tip[0] - .42) * .1 : tip[0] - .1;
     lookX += (aim - lookX) * Math.min(1, dt * 2.6);
-    const near = wide ? 4.3 : 5.1;
+    const near = wide ? 6.9 : 5.1;
     cam.position.set(lookX - 1.35 + Math.sin(t * .25) * .15, 1.35, near); cam.lookAt(lookX, .72, 0);
     gl.render(scene, cam);
   }

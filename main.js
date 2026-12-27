@@ -5,11 +5,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- content ---------- */
 // Kinds of work, with their place in the circle: [name, x, y].
 const work = [
-  ['Tray setup', .35, .22], ['Coffee', .69, .27], ['Assembly', .27, .43],
+  ['Loading', .35, .22], ['Coffee', .69, .27], ['Assembly', .27, .43],
   ['Packing', .72, .5], ['Sorting', .36, .65], ['Kitting', .62, .76]
 ];
 // The example job on the platform screen: [item, slot].
-const items = [['Scalpel', 'A1'], ['Scissors', 'A2'], ['Forceps', 'A3']];
+const items = [['Cup', 'A1'], ['Box', 'A2'], ['Bottle', 'A3']];
 const flow = ['Need', 'Setup', 'Run', 'Check'];
 const steps = [
   { name: 'Need', img: 'step-need.svg', alt: 'Drawing of a job sheet with three items on it',
@@ -50,13 +50,13 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 /* ---------- workflow, platform, robots ---------- */
 const stage = $('stage'), left = $('work'), right = $('world'), engine = $('engine');
 
-// Two straight lines run between the labels, measured so that they stay clear of the words.
+// Two straight lines run between the labels, measured from the pictures and the words.
 function build() {
   const S = stage.getBoundingClientRect(), box = el => { const r = el.getBoundingClientRect(); return { x: r.left - S.left + r.width / 2, y: r.top - S.top + r.height / 2, w: r.width, h: r.height }; };
-  const all = [left, engine, right], [A, M, B] = all.map(box), words = all.map(el => box(el.querySelector('.label'))), stacked = B.y > M.y + M.h / 2, space = 28;
-  const half = Math.max(words[0].w, words[2].w) / 2 + space, mid = words[1].w / 2 + space, y = Math.round(A.y), x = Math.round(A.x);
-  const roads = stacked ? [0, 1].map(i => `M${x} ${words[i].y + words[i].h / 2 + space}V${words[i + 1].y - words[i + 1].h / 2 - space}`)
-    : [`M${A.x + half} ${y}H${M.x - mid}`, `M${M.x + mid} ${y}H${B.x - half}`];
+  const all = [left, engine, right], [A, M, B] = all.map(el => box(el.querySelector('.pane'))), words = all.map(el => box(el.querySelector('.label'))), stacked = B.y > M.y + M.h / 2, space = stacked ? 18 : 8;
+  const y = Math.round(A.y), x = Math.round(A.x);
+  const roads = stacked ? [M, B].map((next, i) => `M${x} ${words[i].y + words[i].h / 2 + space}V${next.y - next.h / 2 - space}`)
+    : [[A, M], [M, B]].map(([p, q]) => `M${p.x + p.w / 2 + space} ${y}H${q.x - q.w / 2 - space}`);
   $('lines').setAttribute('viewBox', `0 0 ${S.width} ${S.height}`);
   $('lines').innerHTML = roads.map(d => `<path d="${d}"/><circle r="5"><animateMotion path="${d}" dur="3s" ${still ? 'begin="indefinite"' : 'repeatCount="indefinite"'}/></circle>`).join('');
   if (still) $('lines').querySelectorAll('path').forEach(p => { const m = p.getPointAtLength(p.getTotalLength() / 2); p.nextSibling.setAttribute('transform', `translate(${m.x} ${m.y})`); });
@@ -70,12 +70,12 @@ const beats = [[0, -1, 2.4], [1, 0, .8], [1, 1, .8], [1, 2, .8], [2, 0, 1.6], [2
 const total = beats.reduce((n, o) => n + o.d, 0) + 2.4, long = flow.map((_, s) => beats.reduce((n, o) => n + (o.s === s ? o.d : 0), 0));
 $('flow').innerHTML = flow.map(n => `<i>${n}</i>`).join('');
 $('jobs').innerHTML = items.map(([n, s]) => `<i><span>${n}, slot ${s}</span><u></u></i>`).join('');
-const shapes = ['M-26 0H4M4-3H26L20 4H4z', 'M-24-7L24 6M-24 7L24-6M-24-7a5 5 0 1 0-.1 0M-24 7a5 5 0 1 0 .1 0', 'M-26 0L26-5M-26 0L26 5'];
-$('map').innerHTML = `<g class="ask"><rect x="14" y="22" width="146" height="88" rx="6" fill="#fff"/><text x="26" y="45" font-size="13" font-weight="600" fill="#26272a">Job request</text><text x="26" y="68" font-size="13" fill="#26272a">Prepare this tray</text><text x="26" y="87" font-size="13" fill="#26272a">before each case</text></g><rect x="178" y="8" width="132" height="116" rx="8" fill="#18191c"/>` + items.map(([, s], i) => `<rect x="206" y="${17 + i * 34}" width="92" height="29" fill="none" stroke="#c8cbd0" stroke-opacity=".55" stroke-width="2"/><text x="185" y="${36 + i * 34}" font-size="12" fill="#b9bcc2">${s}</text>`).join('')
+const shapes = ['M-9-9H9L7 10H-7zM9-5h3a4 4 0 0 1 0 9H8', 'M-13-9H13V10H-13zM-13-3H13M-4-9V-3M4-9V-3', 'M-5 11V-2L-2-5V-11H2V-5L5-2V11zM-5 3H5'];
+$('map').innerHTML = `<g class="ask"><rect x="14" y="22" width="146" height="88" rx="6" fill="#fff"/><text x="26" y="45" font-size="13" font-weight="600" fill="#26272a">Job request</text><text x="26" y="68" font-size="13" fill="#26272a">Pack this order</text><text x="26" y="87" font-size="13" fill="#26272a">the same way each time</text></g><rect x="178" y="8" width="132" height="116" rx="8" fill="#4c4239"/>` + items.map(([, s], i) => `<rect x="206" y="${17 + i * 34}" width="92" height="29" fill="none" stroke="#c8cbd0" stroke-opacity=".55" stroke-width="2"/><text x="185" y="${36 + i * 34}" font-size="12" fill="#b9bcc2">${s}</text>`).join('')
   + items.map((_, i) => `<g class="tool"><path d="${shapes[i]}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('')
   + '<rect class="see" width="68" height="34" fill="none" stroke="#c8cbd0" stroke-width="2" stroke-dasharray="7 5"/><path class="plan" fill="none" stroke="#c8cbd0" stroke-width="2" stroke-dasharray="4 5"/><circle class="grip" r="8" fill="#c8cbd0" fill-opacity=".25" stroke="#c8cbd0" stroke-width="2"/>';
 const pick = sel => $('map').querySelector(sel), tools = [...$('map').querySelectorAll('.tool')], ask = pick('.ask'), see = pick('.see'), plan = pick('.plan'), grip = pick('.grip');
-const from = [[56, 98, -24], [104, 34, 38], [44, 40, -58]], to = i => [252, 31.5 + i * 34, 0], bent = [258, 69, 19];
+const from = [[52, 92, -12], [112, 40, 16], [46, 40, -24]], to = i => [252, 31.5 + i * 34, 0], bent = [258, 69, 19];
 const mix = (p, q, f) => p.map((v, i) => v + (q[i] - v) * f), ease = f => f * f * (3 - 2 * f);
 function screen(t) {
   t %= total; let n = 0; while (n < beats.length && t >= beats[n].d) t -= beats[n++].d;
@@ -125,9 +125,9 @@ function layout(w, h, endX, endY) {
 }
 function paint(t) {
   pen.clearRect(0, 0, nw, nh);
-  pen.lineWidth = 1; pen.strokeStyle = '#7d8087'; pen.beginPath();
+  pen.lineWidth = 1; pen.strokeStyle = '#b3a68e'; pen.beginPath();
   for (const { a, b } of links) { pen.moveTo(a.x, a.y); pen.lineTo(b.x, b.y); } pen.stroke();
-  pen.fillStyle = '#c8cbd0'; for (const n of nodes) { pen.beginPath(); pen.arc(n.x, n.y, n.r, 0, 7); pen.fill(); }
+  pen.fillStyle = '#eadcc3'; for (const n of nodes) { pen.beginPath(); pen.arc(n.x, n.y, n.r, 0, 7); pen.fill(); }
   pen.fillStyle = '#fff'; for (const { a, b, s } of links) { const f = (t * .35 + s * 3) % 3; if (f < 1) { pen.beginPath(); pen.arc(a.x + (b.x - a.x) * f, a.y + (b.y - a.y) * f, 2.2, 0, 7); pen.fill(); } }
 }
 

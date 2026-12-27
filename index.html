@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Solva Robotics | Make every business robot-ready</title>
+<title>Solva Robotics | A platform integrates any robot to any business</title>
 <meta name="description" content="Solva brings robots into the way you already work. We abstract the complexity of robotics selection, deployment, and control behind simple APIs, enabling businesses to automate physical operations through their existing software systems.">
 <meta name="theme-color" content="#26272a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Solva Robotics">
-<meta property="og:title" content="Make every business robot-ready">
+<meta property="og:title" content="A platform integrates any robot to any business">
 <meta property="og:description" content="Solva brings robots into the way you already work. We abstract the complexity of robotics selection, deployment, and control behind simple APIs, enabling businesses to automate physical operations through their existing software systems.">
 <meta property="og:url" content="https://solvarobotics.ai/">
 <link rel="canonical" href="https://solvarobotics.ai/">
@@ -40,7 +40,7 @@
   <img id="ribbon" src="silver-flow.webp" alt="" fetchpriority="high">
   <canvas id="scene" aria-hidden="true"></canvas>
   <div class="copy">
-    <h1>Make every business<br>robot-ready</h1>
+    <h1>A platform integrates<br>Any robot to<br>Any business</h1>
     <p class="lead">Solva brings robots into the way you already work.</p>
     <p>We abstract the complexity of robotics selection, deployment, and control behind simple APIs, enabling businesses to automate physical operations through their existing software systems.</p>
     <div class="buttons">
@@ -57,32 +57,35 @@
     <p class="kicker">Platform<i>/</i>01</p>
     <h2>The bridge between your workflow and robots</h2>
     <div class="stage" id="stage">
-      <button class="orb work" id="work" aria-pressed="false" aria-label="Your workflow: show examples">
-        <span class="label">
-          <svg viewBox="0 0 120 124" aria-hidden="true"><path d="M42 16H22v104h76V16H78M42 8h36v18H42zM36 48l6 6 10-12M62 48h24M36 74l6 6 10-12M62 74h24M36 100l6 6 10-12M62 100h24"/></svg>
-          <strong>Your workflow</strong><span>Real-world work</span>
+      <button class="orb work" id="work" aria-pressed="false" aria-label="Your workflow: the steps your team follows today, like your SOP. Show kinds of work">
+        <span class="pane">
+          <img src="photo-work.jpg" alt="" loading="lazy">
+          <span class="view"><canvas id="net" aria-hidden="true"></canvas><span class="names" id="names"></span></span>
         </span>
-        <span class="view"><canvas id="net" aria-hidden="true"></canvas><span class="names" id="names"></span></span>
+        <span class="label"><strong>Your workflow</strong><span>The steps your team follows today, like your SOP.</span></span>
       </button>
-      <button class="orb engine" id="engine" aria-haspopup="dialog" aria-label="Solva Robotics Platform, connects the two: see how it works">
-        <span class="label">
-          <span class="plate"><svg class="logo" viewBox="0 0 1327 183" aria-hidden="true"><use href="#logo"/></svg></span>
-          <strong>Solva Robotics Platform</strong><span>Connects the two</span>
+      <button class="orb engine" id="engine" aria-haspopup="dialog" aria-label="Solva Robotics Platform: plans the work, guides the robot and checks the result. See how it works">
+        <span class="pane">
+          <span class="plate">
+            <svg class="logo" viewBox="0 0 1327 183" aria-hidden="true"><use href="#logo"/></svg>
+            <span class="slogan">Your workflow in.<br>Robot work out.</span>
+          </span>
+          <span class="ui" id="ui" aria-hidden="true">
+            <span class="bar"><b>Job: pack an order</b><em id="state"></em></span>
+            <span class="flow" id="flow"></span>
+            <svg id="map" viewBox="0 0 320 132"></svg>
+            <span class="jobs" id="jobs"></span>
+            <span class="hint">See how it works</span>
+          </span>
         </span>
-        <span class="ui" id="ui" aria-hidden="true">
-          <span class="bar"><b>Job: prepare a tray</b><em id="state"></em></span>
-          <span class="flow" id="flow"></span>
-          <svg id="map" viewBox="0 0 320 132"></svg>
-          <span class="jobs" id="jobs"></span>
-          <span class="hint">See how it works</span>
-        </span>
+        <span class="label"><strong>Solva Robotics Platform</strong><span>Plans the work, guides the robot and checks the result.</span></span>
       </button>
-      <button class="orb world" id="world" aria-pressed="false" aria-label="Robots: play the robot animation">
-        <span class="label">
-          <svg viewBox="0 0 120 124" aria-hidden="true"><circle cx="55" cy="17" r="14"/><circle cx="27" cy="85" r="17"/><path d="M42 23L13 75M60 31L44 82M69 15l39 28-12 18-37-27M101 50l10 14 8 14-7 14M106 58l-17 7-6 18M18 101v8M36 101v8M8 109h38l9 13H0z"/></svg>
-          <strong>Robots</strong><span>On the job</span>
+      <button class="orb world" id="world" aria-pressed="false" aria-label="Robots: they do the job the way you want it done. Play the robot animation">
+        <span class="pane">
+          <img src="photo-robot.jpg" alt="" loading="lazy">
+          <span class="view"><canvas id="arm" aria-hidden="true"></canvas></span>
         </span>
-        <span class="view"><canvas id="arm" aria-hidden="true"></canvas></span>
+        <span class="label"><strong>Robots</strong><span>They do the job the way you want it done.</span></span>
       </button>
       <svg class="lines" id="lines" aria-hidden="true"></svg>
     </div>
@@ -177,15 +180,15 @@
 <section class="contact" id="contact">
   <div class="last">
       <p class="kicker">Contact<i>/</i>06</p>
-      <h2>Have robots adapt to our world, not the other way around</h2>
+      <h2>Have robots adapt to our world,<br> not the other way around</h2>
       <p>Tell us about the work you have in mind. Contact us at <a class="mail" href="mailto:contact@solvarobotics.ai">contact@solvarobotics.ai</a></p>
       <a class="btn primary" href="mailto:contact@solvarobotics.ai">Contact us</a>
   </div>
+  <div class="rules" aria-hidden="true"><i></i><i></i><i></i></div>
 </section>
 </main>
 
 <footer>
-  <div class="join" aria-hidden="true"><i></i></div>
   <div class="frame">
     <svg class="logo" viewBox="0 0 1327 183" role="img" aria-label="Solva Robotics"><use href="#logo"/></svg>
     <div><h3>Explore</h3><a href="#platform">Platform</a><a href="#help">Process</a><a href="#uses">Use cases</a><a href="#demo">Demo</a></div>
