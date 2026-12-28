@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;font-weight:500;text-decoration:none;border:1px solid transparent;transition:background .18s,color .18s,transform .18s;white-space:nowrap;
   --dx:7.2px;--dy:12px;position:relative;clip-path:polygon(var(--dx) 0,100% 0,100% calc(100% - var(--dy)),calc(100% - var(--dx)) 100%,0 100%,0 var(--dy))}
 .btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.98)}.btn:focus-visible{outline-color:currentColor;outline-offset:-6px}
-.primary{color:var(--ink)}
+.primary{background:var(--sand);color:var(--ink)}.primary:hover{background:#f6ecda}
 /* the outline follows the cut corners */
 .ghost::after,.outline::after{content:"";position:absolute;inset:-1px;background:var(--rim);pointer-events:none;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,calc(var(--dx) + .56px) 1px,calc(100% - 1px) 1px,calc(100% - 1px) calc(100% - var(--dy) - .27px),calc(100% - var(--dx) - .56px) calc(100% - 1px),1px calc(100% - 1px),1px calc(var(--dy) + .27px),calc(var(--dx) + .56px) 1px)}
 .ghost{--rim:#eadcc3b3;background:#26272ab3;color:var(--sand)}.ghost:hover{background:#3a3c41e6}
@@ -105,9 +105,7 @@ main h2{--a:#fff;--b:#c4c7cc;padding-bottom:.14em;background:linear-gradient(100
 @keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
 .board,.player,.ui,.view{border:1.5px solid transparent;background:linear-gradient(var(--in),var(--in)) padding-box,linear-gradient(120deg,#f7f7f5,#7d8087 18%,#eadcc3 32%,#fff 46%,#6b6e74 62%,#e4e5e8 80%,#8b8e95) border-box}
 .board{--in:#1d1e21}.player{--in:#26272a}
-.primary,.pick button[aria-pressed=true]{background:linear-gradient(105deg,#dccaa8,#f6ecda 30%,#e3d3b6 52%,#fbf4e6 76%,#d8c6a3) 0 0/180% 100%}
-.primary:hover{background-position:90% 0}
-.primary{transition:background-position .6s,transform .18s}
+.pick button[aria-pressed=true]{background:linear-gradient(105deg,#dccaa8,#f6ecda 30%,#e3d3b6 52%,#fbf4e6 76%,#d8c6a3) 0 0/180% 100%}
 
 /* liquid silver behind a section (metal.js) */
 .platform,.job,.same,.demo{position:relative;isolation:isolate}
